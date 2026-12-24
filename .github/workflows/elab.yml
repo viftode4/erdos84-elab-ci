@@ -1,0 +1,34 @@
+name: elab-erdos84
+on: {workflow_dispatch: {}}
+permissions: {contents: read}
+jobs:
+  elab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Free runner disk
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
+      - uses: actions/checkout@v4
+        with: {path: draft}
+      - uses: actions/checkout@v4
+        with: {repository: google-deepmind/formal-conjectures, path: fc, persist-credentials: false}
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache
+        working-directory: fc
+        run: |
+          echo "toolchain: $(cat lean-toolchain)"
+          lake exe cache get
+      - name: Elaborate draft
+        working-directory: fc
+        run: |
+          mkdir -p FormalConjecturesDraft
+          cp "$GITHUB_WORKSPACE/draft/Drafts/Erdos84.lean" FormalConjecturesDraft/Erdos84.lean
+          set -o pipefail
+          lake env lean FormalConjecturesDraft/Erdos84.lean 2>&1 | tee "$RUNNER_TEMP/elab.log"; echo "exit=${PIPESTATUS[0]}" | tee -a "$RUNNER_TEMP/elab.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: elab-log, path: ${{ runner.temp }}/elab.log, if-no-files-found: warn}
