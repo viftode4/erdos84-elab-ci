@@ -31,4 +31,7 @@ jobs:
           lake env lean FormalConjecturesDraft/Erdos84.lean 2>&1 | tee "$RUNNER_TEMP/elab.log"; echo "exit=${PIPESTATUS[0]}" | tee -a "$RUNNER_TEMP/elab.log"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: elab-log, path: ${{ runner.temp }}/elab.log, if-no-files-found: warn}
+        with:
+          name: elab-log
+          path: ${{ runner.temp }}/elab.log
+          if-no-files-found: warn
