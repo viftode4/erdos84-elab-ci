@@ -42,7 +42,6 @@ noncomputable def f (n : ℕ) : ℕ :=
   Set.ncard (Set.range (fun G : SimpleGraph (Fin n) => cycleLengths G))
 
 /-- Erdős Problem 84 (open): `f(n) / 2^(n/2)` tends to infinity. -/
-@[category research open, AMS 5]
 theorem erdos_84 :
     Filter.Tendsto
       (fun n : ℕ => (f n : ℝ) / Real.rpow (2 : ℝ) ((n : ℝ) / 2))
